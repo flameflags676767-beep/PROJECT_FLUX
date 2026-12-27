@@ -274,7 +274,7 @@ const lp=lines.geometry.attributes.position;for(let i=0;i<lp.count;i+=2){let z=l
 gates.forEach((g,i)=>g.material.color.setHex(i<S.cp?0x38f5d0:0xffc247));
 if(gain){const on=state==='race'&&!mute;gain.gain.value=on?.05:0;osc.frequency.value=45+(S.v%30)*3+S.v+(S.free?80:0)}
 msgT-=dt;if(msgT<=0)$('msg').textContent='';
-$('tl').innerHTML=`<b style="font-size:36px;color:#ffc247">${rank()}위</b> / 6<br>챔피언십 ${Math.min(careerStage+1,8)} / 8<br>랩 ${S.lap} / ${LAPS}<br>${fmt(S.t)}<br>체크포인트 ${S.cp} / 4<br><span style="color:#38f5d0">계약: ${S.contract.name}</span><br><small>${S.contract.goal} · ${S.contract.done(S)?'달성':'진행 중'}</small>`;
+$('tl').innerHTML=`<b style="font-size:36px;color:#ffc247">${rank()}위</b> / 6<br>챔피언십 ${Math.min(careerStage+1,8)} / 8<br>랩 ${S.lap} / ${LAPS}<br>${fmt(S.t)}<br>체크포인트 ${S.cp} / 4<br><span style="color:#38f5d0">계약: ${S.contract.name}</span><br><small>${S.contract.id==='cells'?Math.min(S.picked.size,6)+'/6 셀 회수':S.contract.id==='podium'?rank()+'위 · 목표 3위 이내':'지뢰 충돌 '+S.mineHits+'회 · 목표 0회'} · ${S.contract.done(S)?'달성':'진행 중'}</small>`;
 $('kmh').textContent=Math.round(S.v*4);$('gear').textContent=`km/h  ${Math.min(6,1+Math.floor(S.v/20))}단`;
 const ny=surfaceNormal(f,S.th).y,mode=S.free?'FLIGHT':ny>.62?'GROUND':ny<-.62?'CEILING':'WALL';
 $('mode').textContent=mode+' MODE, FLUX '+Math.round(S.energy)+(S.energy<20?' ⚠ 바닥으로!':'')+' · 셀 '+S.picked.size+'/12';
