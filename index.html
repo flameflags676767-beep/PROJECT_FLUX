@@ -205,7 +205,7 @@ if(!S.free){
  ds=flightSpeed*Math.cos(S.flightYaw)*Math.cos(S.flightPitch)*dt;
  S.energy-=2.2*vehicle.drain*dt;
  const radial=Math.hypot(S.a,S.b);
- if(radial>=RIDE){const impact=Math.hypot(S.va,S.vb);S.th=Math.atan2(S.a,-S.b);S.free=false;flightKit.visible=false;S.psi=S.vd=0;S.shake=Math.min(.65,.18+impact*.006);S.v*=.82;S.energy=Math.min(100+upgrades.battery*20,S.energy+8);S.flightYaw=S.flightPitch=S.flightRoll=0;say('MAGNETIC LANDING');beep(240);if(impact<34)combo('PERFECT LANDING')}
+ if(radial>=RIDE&&S.a*S.va+S.b*S.vb>0){const impact=Math.hypot(S.va,S.vb);S.th=Math.atan2(S.a,-S.b);S.free=false;flightKit.visible=false;S.psi=S.vd=0;S.shake=Math.min(.65,.18+impact*.006);S.v*=.82;S.energy=Math.min(100+upgrades.battery*20,S.energy+8);S.flightYaw=S.flightPitch=S.flightRoll=0;say('MAGNETIC LANDING');beep(240);if(impact<34)combo('PERFECT LANDING')}else if(radial>RIDE){S.a*=RIDE/radial;S.b*=RIDE/radial}
 }
 S.energy=clamp(S.energy,0,100+upgrades.battery*20);S.boost=clamp(S.boost,0,100+upgrades.booster*20);
 const prev=S.s;S.s+=ds;
