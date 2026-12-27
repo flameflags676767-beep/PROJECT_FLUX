@@ -75,6 +75,7 @@ const V=THREE.Vector3,R=17,RIDE=R-.7,LAPS=3,N=600,clamp=THREE.MathUtils.clamp;
 const ren=new THREE.WebGLRenderer({canvas:$('g'),antialias:true});
 ren.setPixelRatio(Math.min(devicePixelRatio,1.5));
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x07081a);scene.fog=new THREE.Fog(0x07081a,80,620);
+const weatherTypes=[{id:'clear',name:'CLEAR SKY',grip:1,drag:1,fog:620},{id:'rain',name:'ION RAIN',grip:.88,drag:1.035,fog:520},{id:'nebula',name:'NEBULA FOG',grip:.94,drag:1.015,fog:310}];let weather=weatherTypes[0];
 const cam=new THREE.PerspectiveCamera(70,1,.1,1500);
 const resize=()=>{ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};
 addEventListener('resize',resize);resize();
@@ -97,6 +98,8 @@ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32Bu
 const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#0d1130';x.fillRect(0,0,128,128);x.strokeStyle='#232c66';x.lineWidth=2;x.strokeRect(10,10,108,108);x.fillStyle='#1fbfa4';x.fillRect(0,0,3,128);x.fillStyle='#4b3fd0';x.fillRect(0,0,128,3);x.strokeStyle='#39479c';x.lineWidth=7;x.beginPath();x.moveTo(40,48);x.lineTo(64,76);x.lineTo(88,48);x.stroke();
 const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;
 scene.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide,transparent:true,opacity:.72,depthWrite:false})))}
+/* dynamic weather: lightweight local rain streaks, activated by the race forecast */
+const rainCount=520,rainPos=new Float32Array(rainCount*3),rainGeo=new THREE.BufferGeometry();for(let i=0;i<rainCount;i++){rainPos[i*3]=(Math.random()-.5)*150;rainPos[i*3+1]=Math.random()*100-30;rainPos[i*3+2]=(Math.random()-.5)*150}rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPos,3));const rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0x8cecff,size:.75,transparent:true,opacity:.5,depthWrite:false}));rain.visible=false;scene.add(rain);
 /* city */
 {const geo=new THREE.BoxGeometry(1,1,1),mats=['#38f5d0','#ff4fa3','#ffc247'].map(col=>{const c=document.createElement('canvas');c.width=64;c.height=256;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,64,256);for(let r=4;r<252;r+=9)for(let k=4;k<60;k+=10)if(Math.random()<.35){x.fillStyle=Math.random()<.75?'#6f86d8':col;x.fillRect(k,r,5,4)}return new THREE.MeshLambertMaterial({color:0x141a40,emissive:0xffffff,emissiveMap:new THREE.CanvasTexture(c)})});
 for(let i=0;i<320;i++){const x=Math.random()*800-240,z=Math.random()*800-400;if(F.some((f,k)=>k%6==0&&Math.hypot(f.P.x-x,f.P.z-z)<38))continue;
@@ -164,11 +167,11 @@ reset();
 let best=null,bestLap=null;try{best=+localStorage.getItem('flux-best')||null;bestLap=+localStorage.getItem('flux-best-lap')||null}catch(e){}
 const fmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(2).padStart(5,'0');
 if(best||bestLap)$('best').textContent=(best?'최고 기록 '+fmt(best):'')+(bestLap?' · 최고 랩 '+fmt(bestLap):'');
-$('start').onclick=()=>{$('start').blur();reset();chooseVehicle($('vehicle').value);resetAI();state='race';$('menu').style.display='none';$('garage').style.display='none';$('results').style.display='none';$('pause').style.display='none';
+$('start').onclick=()=>{$('start').blur();reset();weather=weatherTypes[careerStage%weatherTypes.length];scene.fog.far=weather.fog;rain.visible=weather.id==='rain';chooseVehicle($('vehicle').value);resetAI();state='race';$('menu').style.display='none';$('garage').style.display='none';$('results').style.display='none';$('pause').style.display='none';
 try{if(!actx){actx=new AudioContext();osc=actx.createOscillator();osc.type='sawtooth';gain=actx.createGain();const lp=actx.createBiquadFilter();lp.frequency.value=500;osc.connect(lp).connect(gain).connect(actx.destination);gain.gain.value=0;osc.start()}actx.resume()}catch(e){}};
-$('openGarage').onclick=showGarage;$('garageBack').onclick=()=>showMenu();$('resultGarage').onclick=showGarage;$('resultMenu').onclick=showMenu;$('nextRace').onclick=()=>{$('results').style.display='none';reset();chooseVehicle($('vehicle').value);resetAI();state='race'};$('resume').onclick=()=>{state='race';$('pause').style.display='none'};
-$('restart').onclick=()=>{reset();resetAI();state='race';$('pause').style.display='none'};
-$('quit').onclick=()=>{state='menu';$('pause').style.display='none';$('menu').style.display='flex';$('start').textContent='레이스 시작'};
+$('openGarage').onclick=showGarage;$('garageBack').onclick=()=>showMenu();$('resultGarage').onclick=showGarage;$('resultMenu').onclick=showMenu;$('nextRace').onclick=()=>{$('results').style.display='none';reset();weather=weatherTypes[careerStage%weatherTypes.length];scene.fog.far=weather.fog;rain.visible=weather.id==='rain';chooseVehicle($('vehicle').value);resetAI();state='race'};$('resume').onclick=()=>{state='race';$('pause').style.display='none'};
+$('restart').onclick=()=>{reset();weather=weatherTypes[careerStage%weatherTypes.length];scene.fog.far=weather.fog;rain.visible=weather.id==='rain';resetAI();state='race';$('pause').style.display='none'};
+$('quit').onclick=()=>{state='menu';rain.visible=false;scene.fog.far=620;$('pause').style.display='none';$('menu').style.display='flex';$('start').textContent='레이스 시작'};
 
 function step(dt){
 if(S.count>0){const n=Math.ceil(S.count);S.count-=dt;if(S.count<=0){say('GO!');beep(900)}else{say(String(Math.ceil(S.count)),.1);if(Math.ceil(S.count)!==n)beep(450)}return}
@@ -182,7 +185,7 @@ const E=at(f,Math.cos(S.th),Math.sin(S.th)).sub(f.P);
 let ds=S.v*Math.cos(S.psi)*dt;
 if(!S.free){
  const ny=Math.cos(S.th)*f.U.y,off=ny<.6;
- const grip=(drift?2.2:vehicle.handling+upgrades.control*.8+upgrades.tires*.42)*(off&&S.energy<=0?.5:1);
+ const grip=(drift?2.2:vehicle.handling+upgrades.control*.8+upgrades.tires*.42)*weather.grip*(off&&S.energy<=0?.5:1);
  S.psi+=st*(drift?2.1:1.45)/(1+S.v/90)*Math.min(1,S.v/15)*dt;
  S.psi-=dT.dot(E)*ds*.6;
  if(!st)S.psi-=S.psi*1.8*dt;
@@ -200,7 +203,7 @@ if(!S.free){
  S.flightRoll+=(clamp(-st*.48,-.48,.48)-S.flightRoll)*Math.min(1,3.8*dt);
  if(gas&&S.energy>0){S.v+=vehicle.accel*.72*dt;S.energy-=5*vehicle.drain*dt}
  if(brake)S.v-=vehicle.accel*1.25*dt;
- const aeroDrag=(2.5+S.v*S.v*.0017)*(1+Math.abs(S.flightPitch)*.45);
+ const aeroDrag=(2.5+S.v*S.v*.0017)*(1+Math.abs(S.flightPitch)*.45)*weather.drag;
  S.v=Math.max(0,S.v-aeroDrag*dt);
  const flightSpeed=Math.max(18,S.v)*(1+upgrades.aero*.018);
  const lateral=Math.sin(S.flightYaw)*flightSpeed;
@@ -268,13 +271,14 @@ cam.lookAt(pos.clone().addScaledVector(f.T,9).addScaledVector(n,1));
 cam.rotateZ((S.psi-S.vd)*.4);
 hazards.forEach((hz,i)=>{hz.core.rotation.x+=dt*(1.1+i*.03);hz.core.rotation.y-=dt*.8;hz.g.scale.setScalar(1+.08*Math.sin(now/170+i));});
 pickups.forEach((item,i)=>{item.orb.rotation.y+=dt*2.2;item.orb.rotation.x+=dt*.8;item.g.position.y+=Math.sin(now/220+item.spin)*.006;});
+rain.position.copy(car.position);const rp=rainGeo.attributes.position;for(let i=0;i<rainCount;i++){let y=rp.getY(i)-dt*(weather.id==='rain'?105:0);if(y< -35)y=70;rp.setY(i,y)}rp.needsUpdate=true;
 const fov=70+S.v*.25+(S.burst>0?10:0)+(S.free?12:0);cam.fov+=(fov-cam.fov)*5*dt;cam.updateProjectionMatrix();
 lines.position.copy(cam.position);lines.lookAt(cam.position.clone().add(f.T));lines.material.opacity=clamp((S.v-55)/80,0,.7);
 const lp=lines.geometry.attributes.position;for(let i=0;i<lp.count;i+=2){let z=lp.getZ(i)-S.v*dt*1.5;if(z<0)z+=70;lp.setZ(i,z);lp.setZ(i+1,z+2+S.v/20)}lp.needsUpdate=true;
 gates.forEach((g,i)=>g.material.color.setHex(i<S.cp?0x38f5d0:0xffc247));
 if(gain){const on=state==='race'&&!mute;gain.gain.value=on?.05:0;osc.frequency.value=45+(S.v%30)*3+S.v+(S.free?80:0)}
 msgT-=dt;if(msgT<=0)$('msg').textContent='';
-$('tl').innerHTML=`<b style="font-size:36px;color:#ffc247">${rank()}위</b> / 6<br>챔피언십 ${Math.min(careerStage+1,8)} / 8<br>랩 ${S.lap} / ${LAPS}<br>${fmt(S.t)}<br>체크포인트 ${S.cp} / 4<br><span style="color:#38f5d0">계약: ${S.contract.name}</span><br><small>${S.contract.id==='cells'?Math.min(S.picked.size,6)+'/6 셀 회수':S.contract.id==='podium'?rank()+'위 · 목표 3위 이내':'지뢰 충돌 '+S.mineHits+'회 · 목표 0회'} · ${S.contract.done(S)?'달성':'진행 중'}</small>`;
+$('tl').innerHTML=`<b style="font-size:36px;color:#ffc247">${rank()}위</b> / 6<br><span style="color:#8cecff">기상: ${weather.name}</span><br>챔피언십 ${Math.min(careerStage+1,8)} / 8<br>랩 ${S.lap} / ${LAPS}<br>${fmt(S.t)}<br>체크포인트 ${S.cp} / 4<br><span style="color:#38f5d0">계약: ${S.contract.name}</span><br><small>${S.contract.id==='cells'?Math.min(S.picked.size,6)+'/6 셀 회수':S.contract.id==='podium'?rank()+'위 · 목표 3위 이내':'지뢰 충돌 '+S.mineHits+'회 · 목표 0회'} · ${S.contract.done(S)?'달성':'진행 중'}</small>`;
 $('kmh').textContent=Math.round(S.v*4);$('gear').textContent=`km/h  ${Math.min(6,1+Math.floor(S.v/20))}단`;
 const ny=surfaceNormal(f,S.th).y,mode=S.free?'FLIGHT':ny>.62?'GROUND':ny<-.62?'CEILING':'WALL';
 $('mode').textContent=mode+' MODE, FLUX '+Math.round(S.energy)+(S.energy<20?' ⚠ 바닥으로!':'')+' · 셀 '+S.picked.size+'/12';
