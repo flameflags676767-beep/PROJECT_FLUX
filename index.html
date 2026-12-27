@@ -29,7 +29,7 @@ button:focus-visible{outline:3px solid var(--fg)}
 #touch{display:none}
 #vehicle{display:block;margin:8px 0 14px;padding:10px 14px;min-width:min(320px,80vw);background:#101632;color:var(--c);border:1px solid var(--c);font:700 16px 'Chakra Petch',system-ui}
 #vehicleMeta{display:block;color:#b8c5e8;font-size:13px;margin-top:5px}
-#adminPanel input:focus{outline:2px solid #ffc247}#weaponHud{position:fixed;left:16px;bottom:115px;z-index:3;color:#ffc247;background:#07081acc;border:1px solid #ffc24788;padding:8px 12px;font-weight:800;letter-spacing:1px;text-shadow:0 0 8px #ff9b35;pointer-events:none;display:none}#adminBadge{color:#ffc247;font-weight:900}
+#adminPanel input:focus{outline:2px solid #ffc247}#weaponHud{position:fixed;left:16px;bottom:115px;z-index:3;color:#ffc247;background:#07081acc;border:1px solid #ffc24788;padding:8px 12px;font-weight:800;letter-spacing:1px;text-shadow:0 0 8px #ff9b35;pointer-events:none;display:none}#adminBadge{color:#ffc247;font-weight:900}#raceTip{position:fixed;top:106px;left:50%;transform:translateX(-50%);z-index:4;color:#dff;background:#061322dd;border:1px solid #38f5d088;border-radius:20px;padding:6px 13px;font-size:12px;font-weight:800;letter-spacing:1px;pointer-events:none;white-space:nowrap}
 #pause{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:#050716ef;backdrop-filter:blur(10px)}
 .overlay{position:fixed;inset:0;z-index:7;display:none;overflow:auto;background:radial-gradient(ellipse at 70% 20%,#17265bea,#050716f5 65%);padding:7vh 7vw;box-sizing:border-box}.panel{max-width:850px;margin:auto;border:1px solid #38f5d077;background:#080e25ef;padding:clamp(18px,4vw,38px);box-shadow:0 0 45px #38f5d022}.panel h2{font-size:clamp(34px,6vw,64px);color:var(--c);font-style:italic;margin:0 0 12px;text-shadow:3px 3px 0 var(--m)}.shopgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:22px 0}.shopitem{border:1px solid #53628d;background:#111a35;padding:15px}.shopitem b{color:var(--c);font-size:19px}.shopitem small{display:block;color:#b8c5e8;min-height:38px;margin:8px 0}.shopitem button{font-size:15px;padding:9px 14px}.panel button{margin:5px 8px 5px 0}#money{color:var(--a);font-size:20px;font-weight:800}#garage button:disabled{opacity:.35;cursor:not-allowed}@media(max-width:600px){.overlay{padding:3vh 4vw}.panel{padding:18px}}
 #pause h2{font-size:clamp(38px,7vw,72px);font-style:italic;color:var(--c);text-shadow:3px 3px 0 var(--m);margin:0 0 10px}
@@ -48,11 +48,11 @@ button:focus-visible{outline:3px solid var(--fg)}
 <div class="h" id="sp"><b id="kmh">0</b><span id="gear"></span></div>
 <div class="h" id="br"><span id="mode"></span><div class="bar"><i id="en" style="background:var(--c)"></i></div>부스트<div class="bar"><i id="bo" style="background:var(--a)"></i></div></div>
 <div class="h" id="msg"></div><div class="h" id="comboHud" style="left:50%;top:calc(24% + 58px);transform:translateX(-50%);text-align:center;color:#38f5d0;font-weight:800;font-size:20px;letter-spacing:2px"></div>
-<div id="touch"></div><div id="weaponHud" class="h">MISSILES · 0 / 0</div>
+<div id="touch"></div><div id="weaponHud" class="h">MISSILES · 0 / 0</div><div id="raceTip" style="display:none">RACE SYSTEM ONLINE</div>
 <div id="menu">
 <h1>PROJECT:<br>FLUX</h1>
 <p>바닥, 벽, 천장이 모두 도로입니다. 좌우로 조향해 벽을 타고 올라가세요. AI 라이벌 5대와 3랩을 겨룹니다.</p>
-<p>W/↑ 가속, S/↓ 브레이크, A D/← → 조향<br>Shift 드리프트, E 플럭스 버스트, Q 벽 전환<br>Space 자기장 해제·재접속, R 복귀, M 음소거, Esc 일시정지<br>관리자 해금 후 F 미사일 발사</p>
+<p>W/↑ 가속, S/↓ 브레이크, A D/← → 조향<br>Shift 드리프트, E 플럭스 버스트, Q 짧은 비행 전환<br>Space 자기장 해제·재접속, R 복귀, M 음소거, Esc 일시정지<br>관리자 해금 후 F 미사일 발사</p>
 <label for="vehicle">레이스 차량</label>
 <select id="vehicle">
 <option value="FALCON">FALCON · 균형형</option><option value="VIPER">VIPER · 최고속도형</option><option value="TITAN">TITAN · 안정형</option><option value="PHANTOM">PHANTOM · 민첩형</option><option value="NOVA">NOVA · 에너지 효율형</option>
@@ -152,9 +152,9 @@ const lines=(()=>{const g=new THREE.BufferGeometry(),p=[];for(let i=0;i<90;i++){
 /* input */
 const K={};let S,state='menu',actx,osc,gain,mute=false,msgT=0;
 const press=c=>{K[c]=true;if(c==='Escape'){if(state==='race'){state='paused';$('pause').style.display='flex'}else if(state==='paused'){state='race';$('pause').style.display='none'}return}if(state!=='race')return;
-if(c==='Space'){if(!S.free){S.free=true;flightKit.visible=true;S.flightYaw=0;S.flightPitch=0;S.flightRoll=0;const r=RIDE,n=[-Math.sin(S.th),Math.cos(S.th)];S.a=Math.sin(S.th)*r;S.b=-Math.cos(S.th)*r;S.va=n[0]*15;S.vb=n[1]*15;say('자기장 해제');beep(300)}
+if(c==='Space'){if(!S.free){S.free=true;S.flightFuel=8.5;flightKit.visible=true;S.flightYaw=0;S.flightPitch=0;S.flightRoll=0;const r=RIDE,n=[-Math.sin(S.th),Math.cos(S.th)];S.a=Math.sin(S.th)*r;S.b=-Math.cos(S.th)*r;S.va=n[0]*15;S.vb=n[1]*15;say('자기장 해제');beep(300)}
 else{flightKit.visible=false;const d=Math.hypot(S.a,S.b)||1;S.va=S.a/d*35;S.vb=d<2?-35:S.b/d*35;beep(600)}}
-if(c==='KeyQ'&&!S.free&&S.energy>10){S.free=true;flightKit.visible=true;S.flightYaw=0;S.flightPitch=.12;S.flightRoll=0;const s=Math.sin(S.th),k=Math.cos(S.th);S.a=s*RIDE;S.b=-k*RIDE;S.va=-s*45;S.vb=k*45;S.energy-=8;say('WALL SWITCH');beep(800)}
+if(c==='KeyQ'&&!S.free&&S.energy>10){S.free=true;S.flightFuel=6.5;flightKit.visible=true;S.flightYaw=0;S.flightPitch=.12;S.flightRoll=0;const s=Math.sin(S.th),k=Math.cos(S.th);S.a=s*RIDE;S.b=-k*RIDE;S.va=-s*45;S.vb=k*45;S.energy-=8;say('WALL SWITCH');beep(800)}
 if(c==='KeyF'&&adminUnlocked)fireMissile();
 if(c==='KeyE'&&S.boost>=30){S.boost-=30;S.burst=1.6;combo('FLUX BURST');beep(1000)}
 if(c==='KeyR'){S.free=false;S.th=0;S.psi=S.vd=0;S.v*=.5}
@@ -170,7 +170,7 @@ function updateMissiles(dt){for(let i=missiles.length-1;i>=0;i--){const m=missil
 function say(t,d=1.2){$('msg').textContent=t;msgT=d}
 function combo(t){S.combo=S.comboT>0?S.combo+1:1;S.comboT=4;if(S.combo>1){S.energy=Math.min(100,S.energy+S.combo*3);t+=' ×'+S.combo}say(t)}
 const contracts=[{id:'cells',name:'에너지 회수 작전',goal:'에너지 셀 6개 수집',reward:450,done:s=>s.picked.size>=6},{id:'podium',name:'포디움 프로젝트',goal:'3위 이내로 완주',reward:550,done:s=>rank()<=3},{id:'clean',name:'클린 드라이브',goal:'플럭스 지뢰 충돌 없이 완주',reward:650,done:s=>s.mineHits===0}];
-function reset(){flightKit.visible=false;missiles.forEach(m=>{scene.remove(m.mesh);m.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})});missiles.length=0;S={s:2,th:0,psi:0,vd:0,v:0,flightYaw:0,flightPitch:0,flightRoll:0,energy:100+upgrades.battery*20,boost:30+upgrades.booster*20,free:false,hazardCooldown:0,picked:new Set(),mineHits:0,a:0,b:0,va:0,vb:0,burst:0,t:0,count:3,lap:1,cp:0,lapStart:0,lastLap:0,bestLap:0,lapTimes:[],combo:0,comboT:0,shake:0,ammo:adminUnlocked?12:0,missileCooldown:0,missilesHit:0};S.contract=contracts[careerStage%contracts.length]}
+function reset(){flightKit.visible=false;missiles.forEach(m=>{scene.remove(m.mesh);m.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})});missiles.length=0;S={s:2,th:0,psi:0,vd:0,v:0,flightYaw:0,flightPitch:0,flightRoll:0,energy:100+upgrades.battery*20,boost:30+upgrades.booster*20,free:false,hazardCooldown:0,picked:new Set(),mineHits:0,a:0,b:0,va:0,vb:0,burst:0,t:0,count:3,lap:1,cp:0,lapStart:0,lastLap:0,bestLap:0,lapTimes:[],combo:0,comboT:0,shake:0,ammo:adminUnlocked?12:0,missileCooldown:0,missilesHit:0,flightFuel:8.5,driftTime:0,draftTime:0,tipTimer:0};S.contract=contracts[careerStage%contracts.length]}
 reset();
 let best=null,bestLap=null;try{best=+localStorage.getItem('flux-best')||null;bestLap=+localStorage.getItem('flux-best-lap')||null}catch(e){}
 const fmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(2).padStart(5,'0');
@@ -225,7 +225,9 @@ if(!S.free){
  S.th=Math.atan2(Math.sin(S.th),Math.cos(S.th));
  if(off){S.energy-=(ny<-.3?7:4.5)*vehicle.drain*(1-upgrades.tires*.035)*dt;if(S.energy<=0)S.th-=Math.sign(S.th)*(.4+Math.abs(Math.sin(S.th))*.8)*dt}
  else{S.energy+=vehicle.regen*dt;S.boost+=4*dt}
- if(drift&&Math.abs(st)&&S.v>30)S.boost+=16*dt;
+ if(drift&&Math.abs(st)&&S.v>30){S.boost+=18*dt;S.driftTime+=dt}else if(S.driftTime>=.85){S.boost=Math.min(100+upgrades.booster*20,S.boost+Math.min(28,S.driftTime*10));combo('PERFECT DRIFT · BOOST');S.driftTime=0;S.tipTimer=2.2}else S.driftTime=0;
+const draftTarget=rivals.find(r=>r.s>S.s+5&&r.s-S.s<26&&Math.abs(Math.atan2(Math.sin(r.th-S.th),Math.cos(r.th-S.th)))<.2);
+if(draftTarget){S.draftTime+=dt;S.boost=Math.min(100+upgrades.booster*20,S.boost+12*dt);S.v=Math.min(170,S.v+2.5*dt);if(S.draftTime>1.2&&S.draftTime-dt<=1.2){combo('SLIPSTREAM');S.tipTimer=2.2}}else S.draftTime=0;
 }else{
  const pitchInput=(K.ArrowUp?1:0)-(K.ArrowDown?1:0);
  S.flightYaw=clamp(S.flightYaw+st*(1.05-upgrades.aero*.055)*dt,-1.05,1.05);
@@ -241,9 +243,10 @@ if(!S.free){
  S.va+=(lateral-S.va)*Math.min(1,2.8*dt);S.vb+=(vertical-S.vb)*Math.min(1,2.2*dt);
  S.a+=S.va*dt;S.b+=S.vb*dt;
  ds=flightSpeed*Math.cos(S.flightYaw)*Math.cos(S.flightPitch)*dt;
- S.energy-=2.2*vehicle.drain*dt;
+ S.energy-=2.2*vehicle.drain*dt;S.flightFuel-=dt;
  const radial=Math.hypot(S.a,S.b);
  if(radial>=RIDE&&S.a*S.va+S.b*S.vb>0){const impact=Math.hypot(S.va,S.vb);S.th=Math.atan2(S.a,-S.b);S.free=false;flightKit.visible=false;S.psi=S.vd=0;S.shake=Math.min(.65,.18+impact*.006);S.v*=.82;S.energy=Math.min(100+upgrades.battery*20,S.energy+8);S.flightYaw=S.flightPitch=S.flightRoll=0;say('MAGNETIC LANDING');beep(240);if(impact<34)combo('PERFECT LANDING')}else if(radial>RIDE){S.a*=RIDE/radial;S.b*=RIDE/radial}
+ if(S.flightFuel<=0&&S.free){S.th=Math.atan2(S.a,-S.b);S.free=false;flightKit.visible=false;S.psi=S.vd=0;S.v*=.72;S.energy=Math.max(10,S.energy);S.flightYaw=S.flightPitch=S.flightRoll=0;S.shake=.22;say('FLIGHT LIMIT · MAGNETIC RETURN');beep(260)}
 }
 S.energy=clamp(S.energy,0,100+upgrades.battery*20);S.boost=clamp(S.boost,0,100+upgrades.booster*20);
 const prev=S.s;S.s+=ds;
@@ -311,7 +314,7 @@ msgT-=dt;if(msgT<=0)$('msg').textContent='';
 $('tl').innerHTML=`<b style="font-size:36px;color:#ffc247">${rank()}위</b> / 6<br><span style="color:#8cecff">기상: ${weather.name}</span><br>챔피언십 ${Math.min(careerStage+1,8)} / 8<br>랩 ${S.lap} / ${LAPS}<br>${fmt(S.t)}<br>체크포인트 ${S.cp} / 4<br><span style="color:#38f5d0">계약: ${S.contract.name}</span><br><small>${S.contract.id==='cells'?Math.min(S.picked.size,6)+'/6 셀 회수':S.contract.id==='podium'?rank()+'위 · 목표 3위 이내':'지뢰 충돌 '+S.mineHits+'회 · 목표 0회'} · ${S.contract.done(S)?'달성':'진행 중'}</small>`;
 $('kmh').textContent=Math.round(S.v*4);$('gear').textContent=`km/h  ${Math.min(6,1+Math.floor(S.v/20))}단`;
 const ny=surfaceNormal(f,S.th).y,mode=S.free?'FLIGHT':ny>.62?'GROUND':ny<-.62?'CEILING':'WALL';
-$('mode').textContent=mode+' MODE, FLUX '+Math.round(S.energy)+(S.energy<20?' ⚠ 바닥으로!':'')+' · 셀 '+S.picked.size+'/12';$('weaponHud').style.display=adminUnlocked&&state==='race'?'block':'none';$('weaponHud').textContent='MISSILES  '+S.ammo+' / 12  ·  '+(S.missileCooldown>0?S.missileCooldown.toFixed(1)+'s':'READY')+'  ·  HITS '+S.missilesHit;
+$('mode').textContent=mode+' MODE, FLUX '+Math.round(S.energy)+(S.energy<20?' ⚠ 바닥으로!':'')+' · 셀 '+S.picked.size+'/12';$('weaponHud').style.display=adminUnlocked&&state==='race'?'block':'none';$('weaponHud').textContent='MISSILES  '+S.ammo+' / 12  ·  '+(S.missileCooldown>0?S.missileCooldown.toFixed(1)+'s':'READY')+'  ·  HITS '+S.missilesHit;$('raceTip').style.display=state==='race'&&(S.tipTimer>0||S.free)?'block':'none';$('raceTip').textContent=S.free?'FLIGHT ASSIST · '+Math.max(0,S.flightFuel).toFixed(1)+'s':S.tipTimer>0?'DRIFT / SLIPSTREAM BONUS':'';S.tipTimer=Math.max(0,S.tipTimer-dt);
 $('comboHud').textContent=S.combo>1&&S.comboT>0?'COMBO ×'+S.combo:'';
 $('mode').style.color=S.energy<20?'#ff4fa3':'';
 $('en').style.width=S.energy+'%';$('bo').style.width=S.boost+'%';
