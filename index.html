@@ -187,7 +187,7 @@ return newly;
 }
 function renderPilotProfile(newly=[]){
 const unlocked=achievementDefs.filter(a=>pilotProfile.unlocked.includes(a.id));
-$('pilotProfile').innerHTML='<b>파일럿 기록</b><br>완주 '+pilotProfile.races+'회 · 포디움 '+pilotProfile.podiums+'회 · 누적 셀 '+pilotProfile.cells+'개 · 최고 순위 '+pilotProfile.bestPosition+'위<br><b>업적 '+unlocked.length+'/'+achievementDefs.length+'</b><div class="achievement-grid">'+achievementDefs.map(a=>'<div class="achievement '+(pilotProfile.unlocked.includes(a.id)?'unlocked':'')+'><b>'+(pilotProfile.unlocked.includes(a.id)?'✦ ':'🔒 ')+a.name+'</b><small>'+a.desc+'</small></div>').join('')+'</div>'+(newly.length?'<p style="color:var(--a)">새 업적 해금: '+newly.join(' · ')+'</p>':'');
+$('pilotProfile').innerHTML='<b>파일럿 기록</b><br>완주 '+pilotProfile.races+'회 · 포디움 '+pilotProfile.podiums+'회 · 누적 셀 '+pilotProfile.cells+'개 · 최고 순위 '+pilotProfile.bestPosition+'위<br><b>업적 '+unlocked.length+'/'+achievementDefs.length+'</b><div class="achievement-grid">'+achievementDefs.map(a=>'<div class="achievement '+(pilotProfile.unlocked.includes(a.id)?'unlocked':'')+'"><b>'+(pilotProfile.unlocked.includes(a.id)?'✦ ':'🔒 ')+a.name+'</b><small>'+a.desc+'</small></div>').join('')+'</div>'+(newly.length?'<p style="color:var(--a)">새 업적 해금: '+newly.join(' · ')+'</p>':'');
 }
 if(best||bestLap)$('best').textContent=(best?'최고 기록 '+fmt(best):'')+(bestLap?' · 최고 랩 '+fmt(bestLap):'');
 $('start').onclick=()=>{$('start').blur();reset();weather=weatherTypes[careerStage%weatherTypes.length];scene.fog.far=weather.fog;rain.visible=weather.id==='rain';chooseVehicle($('vehicle').value);resetAI();state='race';$('menu').style.display='none';$('garage').style.display='none';$('results').style.display='none';$('pause').style.display='none';
